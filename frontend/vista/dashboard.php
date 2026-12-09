@@ -1,0 +1,9 @@
+<?php
+require_once(__DIR__ . '/_funciones.php');
+require_once(__DIR__ . '/../../backend/clase/utilidad.php');
+$db=new utilidad();
+$metricas=[];
+foreach ([['Medidores','medidores'],['Contratos','contratos'],['Unidades de lectura','unidades_lectura'],['Lecturas registradas','lecturas'],['Anomalías','anomalias'],['Usuarios del sistema','usuarios_sistema']] as $m) { $db->consultaBD="SELECT COUNT(*) AS total FROM {$m[1]}"; $r=$db->ejecutar(); $d=$r?$r->fetch_assoc():['total'=>0]; $metricas[]=['nombre'=>$m[0],'total'=>$d['total']]; }
+$db->consultaBD="SELECT estado, COUNT(*) AS total FROM medidores GROUP BY estado"; $r=$db->ejecutar(); $estados=[]; if($r){while($x=$r->fetch_assoc())$estados[]=$x;}
+iniciar_pagina('Resumen general','dashboard'); encabezado('Panel de control','Sede Corpoelec La Fría');
+?><div class="card-grid"><?php foreach($metricas as $m): ?><div class="card"><div class="metric-label"><?php echo e($m['nombre']); ?></div><div class="metric"><?php echo e($m['total']); ?></div></div><?php endforeach; ?></div><div class="panel"><div class="panel-head"><div><h2>Estado de medidores</h2><div class="footer-note">Distribución actual registrada en la base de datos</div></div><a class="btn btn-primary" href="registrar_medidores.php">Registrar medidor</a></div><div class="table-wrap"><table><thead><tr><th>Estado</th><th>Total</th><th>Representación</th></tr></thead><tbody><?php if(!$estados): ?><tr><td colspan="3" class="empty">No hay datos registrados.</td></tr><?php else: foreach($estados as $estado): ?><tr><td><span class="badge"><?php echo e($estado['estado']); ?></span></td><td><?php echo e($estado['total']); ?></td><td><div style="height:8px;background:#e8edf5;border-radius:8px"><div style="height:8px;width:<?php echo min(100,max(4,(int)$estado['total']*8)); ?>%;background:#9b11ee;border-radius:8px"></div></div></td></tr><?php endforeach; endif; ?></tbody></table></div></div><?php cerrar_pagina(); ?>
